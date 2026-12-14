@@ -1,49 +1,21 @@
-﻿
-using System.Text.Json;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
+
 namespace Api.Models
 {
-    public class ApiUnimodelresponse
-    {
-        [JsonPropertyName("status")]
-        public string Status { get; set; }
-        [JsonPropertyName("data")]
-        public List<UniModel> Data { get; set; }
-        public ApiUnimodelresponse(string status, List<UniModel> data)
-        {
-            Status = status;
-            Data = data;
-        }
-    }
+    // The Hipo API returns a plain JSON array of these, so no wrapper class is needed.
     public class UniModel
     {
-        [JsonPropertyName("domains")]
-        public string[] Domains { get; set; }
+        [JsonPropertyName("name")] public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("country")] public string Country { get; set; } = string.Empty;
+        [JsonPropertyName("alpha_two_code")] public string AlphaTwoCode { get; set; } = string.Empty;
+        [JsonPropertyName("state-province")] public string? StateProvince { get; set; }   // often null
+        [JsonPropertyName("domains")] public string[] Domains { get; set; } = [];
+        [JsonPropertyName("web_pages")] public string[] WebPages { get; set; } = [];
 
-        [JsonPropertyName("state-province")]
-        public object Stateprovince { get; set; }
-
-        [JsonPropertyName("country")]
-        public string Country { get; set; }
-
-        [JsonPropertyName("alpha_two_code")]
-        public string Alpha_two_code { get; set; }
-
-        [JsonPropertyName("web_pages")]
-        public string[] Web_pages { get; set; }
-
-        [JsonPropertyName("name")]
-        public string Name { get; set; }
-
-        public UniModel(string[] domains, object stateprovince, string country, string alpha_two_code, string[] web_pages, string name)
-        {
-            Domains = domains;
-            Stateprovince = stateprovince;
-            Country = country;
-            Alpha_two_code = alpha_two_code;
-            Web_pages = web_pages;
-            Name = name;
-        }
+        // helpers for the view (not part of the JSON)
+        [JsonIgnore] public string FirstWebPage => WebPages.FirstOrDefault() ?? string.Empty;
+        [JsonIgnore]
+        public string Subtitle =>
+            string.IsNullOrWhiteSpace(StateProvince) ? Country : $"{StateProvince}, {Country}";
     }
-    
 }

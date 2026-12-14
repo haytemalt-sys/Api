@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Api.ViewModels"
+             x:Class="Api.Views.UniListPage"
+             Title="Universities"
+             BackgroundColor="{AppThemeBinding Light=#F4F5FA, Dark=#12141C}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="20" RowSpacing="12">
+
+        <!-- title + theme switch (both controlled by the view model) -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Label Text="Universities" FontSize="26" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#17203A, Dark=#F1F3FA}"/>
+            <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                <Label Text="Dark" VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light=#5E6783, Dark=#A9B1CB}"/>
+                <Switch IsToggled="{Binding IsDark}"/>
+            </HorizontalStackLayout>
+        </Grid>
+
+        <!-- search -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Entry Text="{Binding SearchText}" Placeholder="Country, e.g. Algeria"
+                   ReturnCommand="{Binding SearchCommand}"/>
+            <Button Grid.Column="1" Text="Search" Command="{Binding SearchCommand}"/>
+        </Grid>
+
+        <HorizontalStackLayout Grid.Row="2" Spacing="8">
+            <ActivityIndicator IsRunning="{Binding SearchCommand.IsRunning}"
+                               IsVisible="{Binding SearchCommand.IsRunning}"
+                               WidthRequest="18" HeightRequest="18"/>
+            <Label Text="{Binding StatusMessage}"
+                   TextColor="{AppThemeBinding Light=#5E6783, Dark=#A9B1CB}"/>
+        </HorizontalStackLayout>
+
+        <!-- results -->
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Universities}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,0,0,10" Padding="16,12" StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Stroke="{AppThemeBinding Light=#D5D9E6, Dark=#2C3046}"
+                            BackgroundColor="{AppThemeBinding Light=White, Dark=#1B1E2B}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:UniPageViewModel}}, Path=OpenWebsiteCommand}"
+                                CommandParameter="{Binding .}"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16"
+                                   TextColor="{AppThemeBinding Light=#17203A, Dark=#F1F3FA}"/>
+                            <Label Text="{Binding Subtitle}" FontSize="13"
+                                   TextColor="{AppThemeBinding Light=#5E6783, Dark=#A9B1CB}"/>
+                            <Label Text="{Binding FirstWebPage}" FontSize="12"
+                                   TextColor="{AppThemeBinding Light=#3B4CCA, Dark=#8E9BFF}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

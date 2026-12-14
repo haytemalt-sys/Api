@@ -1,21 +1,19 @@
-﻿
+﻿using System.Net.Http.Json;
 using Api.Models;
-using System.Net.Http.Json;
+
 namespace Api.Services
 {
     public class HttpUniService
     {
-        private readonly HttpClient _httpClient;
+        private readonly HttpClient _http;
 
-        public HttpUniService(HttpClient httpClient) => _httpClient = httpClient;
+        public HttpUniService(HttpClient http) => _http = http;
 
-        public async Task<ApiUnimodelresponse> GetUniversitiesAsync(string country)
+        public async Task<List<UniModel>> GetUniversitiesAsync(string country, CancellationToken ct = default)
         {
-            HttpHelper.GetHttpResponse($"http://universities.hipolabs.com/search?country={country}");
-            var url = $"http://universities.hipolabs.com/search?country={country}";
-            var response = await _httpClient.GetFromJsonAsync<ApiUnimodelresponse>(url);
-            return response;
+            // EscapeDataString turns "United States" into "United%20States"
+            string url = $"search?country={Uri.EscapeDataString(country)}";
+            return await _http.GetFromJsonAsync<List<UniModel>>(url, ct) ?? new();
         }
-
     }
 }
